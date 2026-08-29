@@ -29,9 +29,7 @@ tsqx = "tsqx.__main__:main"
 
 [dependency-groups]
 dev = [
-    "codespell>=2.4.1",
     "ty>=0.0.7",
-    "ruff>=0.9.7",
     "prek>=0.3.6",
     "pytest>=9.0.2",
 ]
