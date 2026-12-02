@@ -39,9 +39,9 @@ Generated code:
 pair A = dir(110);
 pair B = dir(210);
 pair C = dir(330);
-pair D = foot(A, B, C);
+pair D = projection(B, C)*A;
 pair E = midpoint(A--B);
-pair F_prime = rotate(-30, E)*extension(A, foot(A, B, C), C, E);
+pair F_prime = rotate(-30, E)*extension(A, projection(B, C)*A, C, E);
 
 filldraw(circumcircle(A, B, C), opacity(0.2)+lightgray, defaultpen);
 draw(A--B--C--cycle);

@@ -1,5 +1,7 @@
 import io
 
+import pytest
+
 from tsqx.emitter import Emitter
 
 TEST_INPUT = r"""~triangle A B C
@@ -52,18 +54,18 @@ pair B = dir(210); // via ~triangle
 pair C = dir(330); // via ~triangle
 
 pair P = (1 , 2);
-pair P = foot(A, B, C);
-pair P = foot(A, B, C);
+pair P = projection(B, C)*A;
+pair P = projection(B, C)*A;
 pair P = dir(180);
 
 //  comment
 pair P = dir(1, 2); //  comment
 
-pair P_1 = foot(A, B, C);
-pair P_2 = foot(A, B, C);
-pair P_3 = foot(A, B, C);
-pair P_4 = foot(A, B, C);
-pair P_5 = foot(A, B, C);
+pair P_1 = projection(B, C)*A;
+pair P_2 = projection(B, C)*A;
+pair P_3 = projection(B, C)*A;
+pair P_4 = projection(B, C)*A;
+pair P_5 = projection(B, C)*A;
 
 pair P_6 = (1 , 2);
 pair P_7 = (1 , 2);
@@ -71,19 +73,19 @@ pair P_8 = (1 , 2);
 pair P_9 = (1 , 2);
 
 pair P = midpoint(A--B);
-pair P = midpoint(foot(A, B, C)--B);
-pair P = midpoint(B--foot(A, B, C));
-pair P = midpoint(foot(A, B, C)--foot(B, C, A));
+pair P = midpoint(projection(B, C)*A--B);
+pair P = midpoint(B--projection(B, C)*A);
+pair P = midpoint(projection(B, C)*A--projection(C, A)*B);
 
 pair P = rotate(-30, E)*D;
-pair P = rotate(-30, E)*foot(A, B, C);
-pair P = shift((0 , 1))*rotate(-30, E)*foot(A, B, C);
-pair P = rotate(-30, E)*extension(A, foot(A, B, C), C, E);
+pair P = rotate(-30, E)*projection(B, C)*A;
+pair P = shift((0 , 1))*rotate(-30, E)*projection(B, C)*A;
+pair P = rotate(-30, E)*extension(A, projection(B, C)*A, C, E);
 
 draw(A--B--C--cycle);
-draw(foot(A, B, C)--D);
-draw(D--foot(A, B, C));
-draw(foot(A, B, C)*-(-)*foot(B, C, A));
+draw(projection(B, C)*A--D);
+draw(D--projection(B, C)*A);
+draw(projection(B, C)*A*-(-)*projection(C, A)*B);
 draw(circumcircle(A, B, C));
 draw(circumcircle(A, extension(A, B, C, D), E));
 
@@ -167,3 +169,42 @@ def test_default_conversion(capsys):
     emitter.emit()
     captured = capsys.readouterr()
     assert captured.out.strip() == TEST_OUTPUT
+
+
+SPECIAL_CASES = [
+    ("P = foot A B C", "pair P = projection(B, C)*A;"),
+    ("P = foot A+B C D", "pair P = projection(C, D)*(A+B);"),
+    ("P = refl A B C", "pair P = reflect(B, C)*A;"),
+    ("P = refl (foot A B C) B C", "pair P = reflect(B, C)*(projection(B, C)*A);"),
+    ("CP O A", "draw(circle(O, abs(A-O)));"),
+    ("CR O 2", "draw(circle(O, 2));"),
+    (
+        "P = IP (CP O A) (circumcircle A B C)",
+        "pair P = intersectionpoints((path) circle(O, abs(A-O)), "
+        "(path) circumcircle(A, B, C))[0];",
+    ),
+    (
+        "P = OP (CR O 2) (A--B)",
+        "pair P = intersectionpoints((path) circle(O, 2), (path) (A--B))[1];",
+    ),
+    ("P = orthocenter A B C", "pair P = orthocenter(A, B, C);"),
+]
+
+
+@pytest.mark.parametrize("source,expected", SPECIAL_CASES)
+def test_special_functions(source, expected, capsys):
+    Emitter(io.StringIO(source), terse=True).emit()
+    assert capsys.readouterr().out.splitlines()[0] == expected
+
+
+@pytest.mark.parametrize("source", ["P = foot A B", "P = refl A B C D", "CP O"])
+def test_special_function_arity(source):
+    with pytest.raises(SyntaxError):
+        Emitter(io.StringIO(source), terse=True).emit()
+
+
+def test_preamble(capsys):
+    Emitter(io.StringIO(""), preamble=True, size="5cm", terse=True).emit()
+    out = capsys.readouterr().out
+    assert out.startswith("import geometry;\nsize(5cm);\n")
+    assert "foot" not in out
