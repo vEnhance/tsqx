@@ -1,5 +1,7 @@
 from typing import TypedDict
 
+from tsqx.functions import SPECIAL_FUNCTIONS, expand_special
+
 T_TOKEN = str | list[str] | list["T_TOKEN"]
 
 
@@ -29,6 +31,9 @@ class Op:
             return self._join_exp(exp, ", ")
         elif (binop := ARITHMETIC_OPERATORS.get(str(head))) is not None:
             return "(" + self._join_exp(tail, binop) + ")"
+        elif head in SPECIAL_FUNCTIONS:
+            assert isinstance(head, str)
+            return expand_special(head, [self._emit_exp(e) for e in tail])
         else:
             return f"{head}({self._join_exp(tail, ', ')})"
 
