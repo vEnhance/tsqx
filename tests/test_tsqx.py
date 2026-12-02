@@ -1,6 +1,6 @@
 import io
 
-from tsqx.__main__ import Emitter
+from tsqx.emitter import Emitter
 
 TEST_INPUT = r"""~triangle A B C
 
