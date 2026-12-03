@@ -85,7 +85,7 @@ pair P = rotate(-30, E)*extension(A, projection(B, C)*A, C, E);
 draw(A--B--C--cycle);
 draw(projection(B, C)*A--D);
 draw(D--projection(B, C)*A);
-draw(projection(B, C)*A*-(-)*projection(C, A)*B);
+draw(projection(B, C)*A--projection(C, A)*B);
 draw(circumcircle(A, B, C));
 draw(circumcircle(A, extension(A, B, C, D), E));
 
@@ -188,6 +188,9 @@ SPECIAL_CASES = [
         "pair P = intersectionpoints((path) circle(O, 2), (path) (A--B))[1];",
     ),
     ("P = orthocenter A B C", "pair P = orthocenter(A, B, C);"),
+    ("(A)--(B)", "draw(A--B);"),
+    ("(A)--(B)--cycle", "draw(A--B--cycle);"),
+    ("P = midpoint (A)--(B)", "pair P = midpoint(A--B);"),
 ]
 
 

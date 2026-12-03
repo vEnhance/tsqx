@@ -72,8 +72,20 @@ class Parser:
             return "", idx + 1
         return token, idx + 1
 
+    @staticmethod
+    def _is_group_product(tokens: list[T_TOKEN]) -> bool:
+        depth = 0
+        for token in tokens:
+            if depth == 0 and token[-1] != "(":
+                return False
+            if token[-1] == "(":
+                depth += 1
+            elif token == ")":
+                depth -= 1
+        return depth == 0
+
     def parse_exp(self, tokens: list[T_TOKEN]):
-        if tokens[0][-1] != "(" or tokens[-1] != ")":
+        if not self._is_group_product(tokens):
             tokens = ["(", *tokens, ")"]
         res: list[T_TOKEN] = []
         idx = 0
