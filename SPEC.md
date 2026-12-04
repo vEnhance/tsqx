@@ -79,7 +79,8 @@ The label text is the point name with `'` shown as a prime and `&` as `^{\ast}`,
 draw := expr ( '/' pen* ( '/' pen* )? )?
 ```
 
-Any `/` outside brackets in a draw line starts the pen section, so division inside a draw expression must be bracketed, e.g. `(A/2)--B`.
+A `/` outside brackets with spaces on both sides starts a pen section. Without spaces it is division, so `A--B/2 / red` draws `A--(B/2)`.
+A `/` with a space on only one side, like `A--B /red`, is an error.
 
 - With one `/`, the pens are the outline: `draw(EXPR, PENS)`.
 - With two `/`, the first group is the fill and the second the outline: `filldraw(EXPR, FILL, OUTLINE)`.
@@ -103,11 +104,12 @@ So `A--B--C--cycle / 0.2 lightgray / dashed blue` emits
 
 In identifiers, `'` becomes `_prime` and `&` becomes `_asterisk` in the output.
 
-The lexer records, for each token, whether whitespace came directly before it. That fact is used in exactly two places:
+The lexer records, for each token, whether whitespace came directly before it. That fact is used in exactly three places:
 
 - **Calls:** a NAME followed by `(` *with no space* is a call, `f(a, b)`. With a space, `f (x)` is `f` applied to the group `(x)`.
 - **Negative arguments:** a `-` with whitespace before it and none after it starts a new negated operand: `rotate -30 E` and `f A -B`.
   Every other `-` is binary: `A - B`, `A-B`.
+- **Pen slashes:** in a draw line, a `/` outside brackets separates pens only when it has spaces on both sides (see [Draws](#draws)).
 
 ## Expressions
 
@@ -189,11 +191,8 @@ Intended to be **output-identical** to the current implementation except for the
 | `P = A^2`              | `A^2` (passed through)           | error: `^` is not an operator   |
 | `P = (1, 2)`           | `(1 , 2)`                        | `(1, 2)` (whitespace only)      |
 
-Two old forms are not part of the grammar. They will be checked against the existing corpus before deciding whether to keep them:
-
-- a top-level comma outside brackets, e.g. `P = A, B`, which today gives the pair `(A , B)`;
-- whitespace-sensitive `/` in draw lines. Today ` / ` with spaces separates pens and `A/B` divides. Under this spec,
-  any top-level `/` in a draw line separates pens.
+One old form is not part of the grammar: a top-level comma outside brackets, e.g. `P = A, B`, which today gives the pair `(A , B)`.
+It will be checked against the existing corpus before deciding whether to keep it.
 
 Compatibility is verified by running the old and new parsers over every TSQX line in the existing corpus.
 Every line whose output differs (ignoring whitespace) must appear in the table above or be approved explicitly.
