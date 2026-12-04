@@ -41,7 +41,7 @@ ASY_CASES = [
     ("draw(CP(O, A));", "draw(circle(O, abs(A-O)));"),
     (
         "pair L = OP(CR(O, 2), A--B);",
-        "pair L = intersectionpoints((path) circle(O, 2), (path) (A--B))[1];",
+        "pair L = plain.intersectionpoints(circle(O, 2), A--B)[1];",
     ),
 ]
 

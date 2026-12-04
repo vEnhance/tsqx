@@ -28,12 +28,12 @@ SPECIAL_FUNCTIONS: dict[str, Callable[..., str]] = {
     "reflpoint": lambda X, M: f"-{_wrap(X)}+2*{_wrap(M)}",
     "CP": lambda P, A: f"circle({P}, abs({A}-{_wrap(P)}))",
     "CR": lambda P, r: f"circle({P}, {r})",
-    "IP": lambda p, q: f"intersectionpoints((path) {_wrap(p)}, (path) {_wrap(q)})[0]",
+    "IP": lambda p, q: f"plain.intersectionpoints({p}, {q})[0]",
     "plus": lambda *args: "(" + "+".join(args) + ")",
     "minus": lambda *args: "(" + "-".join(args) + ")",
     "mult": lambda *args: "(" + "*".join(args) + ")",
     "divide": lambda *args: "(" + "/".join(args) + ")",
-    "OP": lambda p, q: f"intersectionpoints((path) {_wrap(p)}, (path) {_wrap(q)})[1]",
+    "OP": lambda p, q: f"plain.intersectionpoints({p}, {q})[1]",
 }
 
 

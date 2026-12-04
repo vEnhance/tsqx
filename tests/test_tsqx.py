@@ -187,12 +187,12 @@ SPECIAL_CASES = [
     ("CR O 2", "draw(circle(O, 2));"),
     (
         "P = IP (CP O A) (circumcircle A B C)",
-        "pair P = intersectionpoints((path) circle(O, abs(A-O)), "
-        "(path) circumcircle(A, B, C))[0];",
+        "pair P = plain.intersectionpoints(circle(O, abs(A-O)), "
+        "circumcircle(A, B, C))[0];",
     ),
     (
         "P = OP (CR O 2) (A--B)",
-        "pair P = intersectionpoints((path) circle(O, 2), (path) (A--B))[1];",
+        "pair P = plain.intersectionpoints(circle(O, 2), A--B)[1];",
     ),
     ("P = orthocenter A B C", "pair P = orthocenter(A, B, C);"),
     (
