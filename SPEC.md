@@ -142,20 +142,20 @@ Calls in either form, `f a b` or `f(a, b)`, are equivalent, and they nest freely
 
 A call whose name is in this table is expanded instead of being emitted as a call. Arity is checked.
 
-| TSQX            | Asymptote                                   |
-| --------------- | ------------------------------------------- |
-| `foot P A B`    | `projection(A, B)*P`                        |
-| `refl P A B`    | `reflect(A, B)*P`                           |
-| `second O A P`  | `-A+2*(projection(A, P)*O)`                 |
-| `reflpoint X M` | `-X+2*M`                                    |
-| `CP P A`        | `circle(P, abs(A-P))`                       |
-| `CR P r`        | `circle(P, r)`                              |
-| `IP p q`        | `intersectionpoints((path) p, (path) q)[0]` |
-| `OP p q`        | `intersectionpoints((path) p, (path) q)[1]` |
-| `plus a b …`    | `(a+b+…)`                                   |
-| `minus a b …`   | `(a-b-…)`                                   |
-| `mult a b …`    | `(a*b*…)`                                   |
-| `divide a b …`  | `(a/b/…)`                                   |
+| TSQX            | Asymptote                           |
+| --------------- | ----------------------------------- |
+| `foot P A B`    | `projection(A, B)*P`                |
+| `refl P A B`    | `reflect(A, B)*P`                   |
+| `second O A P`  | `-A+2*(projection(A, P)*O)`         |
+| `reflpoint X M` | `-X+2*M`                            |
+| `CP P A`        | `circle(P, abs(A-P))`               |
+| `CR P r`        | `circle(P, r)`                      |
+| `IP p q`        | `plain.intersectionpoints(p, q)[0]` |
+| `OP p q`        | `plain.intersectionpoints(p, q)[1]` |
+| `plus a b …`    | `(a+b+…)`                           |
+| `minus a b …`   | `(a-b-…)`                           |
+| `mult a b …`    | `(a*b*…)`                           |
+| `divide a b …`  | `(a/b/…)`                           |
 
 ### Emission
 
