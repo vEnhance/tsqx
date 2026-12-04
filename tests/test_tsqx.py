@@ -188,6 +188,16 @@ SPECIAL_CASES = [
         "pair P = intersectionpoints((path) circle(O, 2), (path) (A--B))[1];",
     ),
     ("P = orthocenter A B C", "pair P = orthocenter(A, B, C);"),
+    (
+        "S = foot(circumcenter(A, X, D), X, H)",
+        "pair S = projection(X, H)*circumcenter(A, X, D);",
+    ),
+    (
+        "P = extension(A, foot(A, B, C), D, midpoint(B--C))",
+        "pair P = extension(A, projection(B, C)*A, D, midpoint(B--C));",
+    ),
+    ("P = f(g(h(A, B), C), D)", "pair P = f(g(h(A, B), C), D);"),
+    ("P = f((1, 2), A)", "pair P = f((1 , 2), A);"),
     ("(A)--(B)", "draw(A--B);"),
     ("(A)--(B)--cycle", "draw(A--B--cycle);"),
     ("P = midpoint (A)--(B)", "pair P = midpoint(A--B);"),

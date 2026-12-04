@@ -66,7 +66,8 @@ class Parser:
                 res.append(token[:-1])
             while tokens[idx] != ")":
                 exp, idx = self.parse_subexp(tokens, idx, is_func)
-                res.append(exp)
+                if exp != "":
+                    res.append(exp)
             return res, idx + 1
         if token == "," and func_mode:
             return "", idx + 1
