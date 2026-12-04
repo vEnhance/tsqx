@@ -142,18 +142,20 @@ Calls in either form, `f a b` or `f(a, b)`, are equivalent, and they nest freely
 
 A call whose name is in this table is expanded instead of being emitted as a call. Arity is checked.
 
-| TSQX                | Asymptote                                        |
-| ------------------- | ------------------------------------------------ |
-| `foot P A B`        | `projection(A, B)*P`                             |
-| `refl P A B`        | `reflect(A, B)*P`                                |
-| `CP P A`            | `circle(P, abs(A-P))`                            |
-| `CR P r`            | `circle(P, r)`                                   |
-| `IP p q`            | `intersectionpoints((path) p, (path) q)[0]`      |
-| `OP p q`            | `intersectionpoints((path) p, (path) q)[1]`      |
-| `plus a b …`        | `(a+b+…)`                                        |
-| `minus a b …`       | `(a-b-…)`                                        |
-| `mult a b …`        | `(a*b*…)`                                        |
-| `divide a b …`      | `(a/b/…)`                                        |
+| TSQX            | Asymptote                                   |
+| --------------- | ------------------------------------------- |
+| `foot P A B`    | `projection(A, B)*P`                        |
+| `refl P A B`    | `reflect(A, B)*P`                           |
+| `second O A P`  | `-A+2*(projection(A, P)*O)`                 |
+| `reflpoint X M` | `-X+2*M`                                    |
+| `CP P A`        | `circle(P, abs(A-P))`                       |
+| `CR P r`        | `circle(P, r)`                              |
+| `IP p q`        | `intersectionpoints((path) p, (path) q)[0]` |
+| `OP p q`        | `intersectionpoints((path) p, (path) q)[1]` |
+| `plus a b …`    | `(a+b+…)`                                   |
+| `minus a b …`   | `(a-b-…)`                                   |
+| `mult a b …`    | `(a*b*…)`                                   |
+| `divide a b …`  | `(a/b/…)`                                   |
 
 ### Emission
 
@@ -162,6 +164,10 @@ A call whose name is in this table is expanded instead of being emitted as a cal
 - A group written by the user around an operator expression keeps its brackets: `2*(A+B)` stays `2*(A+B)`.
   A group around a call or a name does not: `(foot A B C)--D` gives `projection(B, C)*A--D`.
 - Tuples are emitted as `(a, b)`.
+- Asymptote's `*` is left-associative, so a transform applied to a point (`projection(A, B)*P`, `reflect(A, B)*P`,
+  or a transform chain) is bracketed on the right of `*` or `/` and under unary minus:
+  `2*foot(P, A, B)` gives `2*(projection(A, B)*P)`, since `2*projection(A, B)*P` would multiply `2` by the transform.
+  On the left of `*`, inside sums and in paths it needs no brackets.
 
 ## Output layout
 

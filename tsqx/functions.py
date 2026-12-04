@@ -24,8 +24,8 @@ def _wrap(exp: str) -> str:
 SPECIAL_FUNCTIONS: dict[str, Callable[..., str]] = {
     "foot": lambda P, A, B: f"projection({A}, {B})*{_wrap(P)}",
     "refl": lambda P, A, B: f"reflect({A}, {B})*{_wrap(P)}",
-    "second": lambda C, A, P: f"-{_wrap(A)}+2*projection({A}, {P})*{_wrap(C)}",
-    "reflpoint": lambda X, M: f"rotate(180, {M})*{_wrap(X)}",
+    "second": lambda C, A, P: f"-{_wrap(A)}+2*(projection({A}, {P})*{_wrap(C)})",
+    "reflpoint": lambda X, M: f"-{_wrap(X)}+2*{_wrap(M)}",
     "CP": lambda P, A: f"circle({P}, abs({A}-{_wrap(P)}))",
     "CR": lambda P, r: f"circle({P}, {r})",
     "IP": lambda p, q: f"intersectionpoints((path) {_wrap(p)}, (path) {_wrap(q)})[0]",

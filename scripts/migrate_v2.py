@@ -15,6 +15,7 @@ from pathlib import Path
 from tsqx.functions import expand_special
 from tsqx.ops import Point
 from tsqx.parser import Parser
+from tsqx.syntax import APPLY, PRIMARY, SPECIAL_PRECEDENCE, SUM
 
 HELPERS = ("foot", "CP", "CR", "IP", "OP")
 PREFILTER = re.compile(r"\bfoot\b|\b(?:CP|CR|IP|OP|Line)\(")
@@ -30,6 +31,9 @@ TSQX_IDIOM = re.compile(
     r"^(?P<lhs>[^=]*=\s*)-\s*(?P<X>" + ATOM + r")\s*\+\s*2\s*\*\s*foot(?P<rest>.*)$"
 )
 POINT_LHS = re.compile(r"\s*([A-Za-z_][\w'&]*)(?:\s+[^\s=]+)*\s*=")
+TRANSFORM_CALL = re.compile(
+    r"(?<![\w.])(?:rotate|shift|scale|xscale|yscale|slant|reflect|projection)$"
+)
 BANNER = "| TSQX: by Evan Chen and CJ Quines |"
 BANNER_END = "+----------------------------------+"
 ASY_BEGIN = re.compile(r"\\begin\{asy(?:def)?\}")
@@ -112,8 +116,36 @@ def migrate_asy(code: str) -> str:
             expansion = expand_special(func, func_args)
         except SyntaxError as e:
             raise Unhandled(str(e))
+        if needs_brackets(func, code[:start], code[end:]):
+            expansion = f"({expansion})"
         code = code[:start] + expansion + code[end:]
     return code
+
+
+def ends_with_transform_call(text: str) -> bool:
+    if not text.endswith(")"):
+        return False
+    depth = 0
+    for i in range(len(text) - 1, -1, -1):
+        depth += {")": 1, "(": -1}.get(text[i], 0)
+        if depth == 0:
+            return bool(TRANSFORM_CALL.search(text[:i]))
+    return False
+
+
+def needs_brackets(func: str, before: str, after: str) -> bool:
+    prec = SPECIAL_PRECEDENCE.get(func, PRIMARY)
+    before, after = before.rstrip(), after.lstrip()
+    if prec > APPLY:
+        return False
+    if before.endswith("*"):
+        return not ends_with_transform_call(before[:-1].rstrip())
+    if before.endswith("/"):
+        return True
+    if before.endswith("-"):
+        unary = before[:-1].rstrip()[-1:] in ("", "=", "(", ",", "+", "-", "*", "/")
+        return unary or prec == SUM
+    return prec == SUM and after.startswith(("*", "/"))
 
 
 def to_bare(exp: str) -> str:
