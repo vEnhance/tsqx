@@ -98,7 +98,7 @@ So `A--B--C--cycle / 0.2 lightgray / dashed blue` emits
 | NUMBER      | `[0-9]+(\.[0-9]*)?` or `\.[0-9]+`                                             |
 | STRING      | `"…"`, no escapes                                                             |
 | joiners     | `--` `..` `^^`                                                                |
-| operators   | `+` `-` `*` `/` `^`                                                           |
+| operators   | `+` `-` `*` `/`                                                               |
 | punctuation | `(` `)` `[` `]` `,` `=` `~`                                                   |
 
 In identifiers, `'` becomes `_prime` and `&` becomes `_asterisk` in the output.
@@ -116,8 +116,7 @@ expr     := operand operand*
 operand  := path
 path     := sum   (JOINER sum)*
 sum      := term  (('+' | '-') term)*
-term     := power (('*' | '/') power)*
-power    := unary ('^' unary)?
+term     := unary (('*' | '/') unary)*
 unary    := '-' unary | postfix
 postfix  := primary ('[' expr ']')*
 primary  := NAME | NUMBER | STRING
@@ -187,6 +186,7 @@ Intended to be **output-identical** to the current implementation except for the
 | `P = -X+2*foot A B C`  | `-X+2*foot(A, B, C)` (undefined) | error                           |
 | `A--B / linewidth(2)`  | `linewidth(+2+)`                 | `linewidth(2)`                  |
 | `P N2 = A`             | traceback                        | `SyntaxError` naming the column |
+| `P = A^2`              | `A^2` (passed through)           | error: `^` is not an operator   |
 | `P = (1, 2)`           | `(1 , 2)`                        | `(1, 2)` (whitespace only)      |
 
 Two old forms are not part of the grammar. They will be checked against the existing corpus before deciding whether to keep them:
