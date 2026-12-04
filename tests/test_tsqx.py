@@ -177,6 +177,12 @@ SPECIAL_CASES = [
     ("P = foot A+B C D", "pair P = projection(C, D)*(A+B);"),
     ("P = refl A B C", "pair P = reflect(B, C)*A;"),
     ("P = refl (foot A B C) B C", "pair P = reflect(B, C)*(projection(B, C)*A);"),
+    ("P = second O A B", "pair P = -A+2*projection(A, B)*O;"),
+    ("P = reflpoint X Y", "pair P = rotate(180, Y)*X;"),
+    (
+        "S = reflpoint X (foot (circumcenter A X D) X H)",
+        "pair S = rotate(180, projection(X, H)*circumcenter(A, X, D))*X;",
+    ),
     ("CP O A", "draw(circle(O, abs(A-O)));"),
     ("CR O 2", "draw(circle(O, 2));"),
     (
@@ -189,6 +195,16 @@ SPECIAL_CASES = [
         "pair P = intersectionpoints((path) circle(O, 2), (path) (A--B))[1];",
     ),
     ("P = orthocenter A B C", "pair P = orthocenter(A, B, C);"),
+    (
+        "S = foot(circumcenter(A, X, D), X, H)",
+        "pair S = projection(X, H)*circumcenter(A, X, D);",
+    ),
+    (
+        "P = extension(A, foot(A, B, C), D, midpoint(B--C))",
+        "pair P = extension(A, projection(B, C)*A, D, midpoint(B--C));",
+    ),
+    ("P = f(g(h(A, B), C), D)", "pair P = f(g(h(A, B), C), D);"),
+    ("P = f((1, 2), A)", "pair P = f((1, 2), A);"),
     ("(A)--(B)", "draw(A--B);"),
     ("(A)--(B)--cycle", "draw(A--B--cycle);"),
     ("P = midpoint (A)--(B)", "pair P = midpoint(A--B);"),
@@ -201,7 +217,10 @@ def test_special_functions(source, expected, capsys):
     assert capsys.readouterr().out.splitlines()[0] == expected
 
 
-@pytest.mark.parametrize("source", ["P = foot A B", "P = refl A B C D", "CP O"])
+@pytest.mark.parametrize(
+    "source",
+    ["P = foot A B", "P = refl A B C D", "CP O", "P = second O A", "P = reflpoint X"],
+)
 def test_special_function_arity(source):
     with pytest.raises(SyntaxError):
         Emitter(io.StringIO(source), terse=True).emit()
