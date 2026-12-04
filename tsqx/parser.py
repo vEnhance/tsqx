@@ -76,7 +76,14 @@ class ExprParser:
         )
 
     def at_pen_slash(self) -> bool:
-        return self.slash_ends_expr and self.depth == 0 and self.peek_kind() == "/"
+        tok = self.peek()
+        if tok is None or tok.kind != "/" or not self.slash_ends_expr or self.depth:
+            return False
+        if tok.space_before != tok.space_after:
+            raise self.error(
+                tok, "use spaces on both sides of a pen '/', or none for division"
+            )
+        return tok.space_before
 
     def expr(self) -> Node:
         first = self.peek()
@@ -223,7 +230,7 @@ class Parser:
         parser = ExprParser(tokenize(text), slash_ends_expr=True)
         exp = parser.expr()
         groups: list[list[Node]] = []
-        while parser.peek_kind() == "/":
+        while parser.at_pen_slash():
             parser.take()
             pens = []
             while parser.starts_operand():

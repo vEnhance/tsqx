@@ -242,6 +242,8 @@ SPEC_CASES = [
     ("A--B / linewidth(2)", "draw(A--B, linewidth(2));"),
     ("A--B / dashed+blue", "draw(A--B, dashed+blue);"),
     ("(A/2)--B / red", "draw((A/2)--B, red);"),
+    ("A--B/2 / red", "draw(A--B/2, red);"),
+    ("P = A / 2", "pair P = A/2;"),
     (
         "A--B--C--cycle / 0.2 red /",
         "filldraw(A--B--C--cycle, opacity(0.2)+red, defaultpen);",
@@ -265,6 +267,8 @@ def test_spec(source, expected, capsys):
         ("P = (A", "unexpected end of line"),
         ("P = A)", "unexpected token"),
         ("A--B / red / blue / green", "at most two"),
+        ("A--B /red", "spaces on both sides"),
+        ("A--B/ red", "spaces on both sides"),
         ("A\nP = (A", "line 2"),
     ],
 )
