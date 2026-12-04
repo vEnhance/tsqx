@@ -190,9 +190,14 @@ def migrate_asy_line(body: str) -> str:
     return migrate_asy(code) + comment
 
 
+def parsed_ops(line: str, parser: Parser | None = None) -> list:
+    results = (parser or Parser()).parse(line)
+    return [r["op"] if isinstance(r, dict) else r for r in results]
+
+
 def parsed_point(line: str) -> Point | None:
     try:
-        ops = [s["op"] for s in Parser().parse(line)]
+        ops = parsed_ops(line)
     except (SyntaxError, AssertionError, IndexError):
         return None
     points = [op for op in ops if isinstance(op, Point)]
@@ -260,7 +265,7 @@ def roundtrip_check(
     parser = Parser()
     for src_line in source:
         try:
-            emitted = [s["op"].emit() for s in parser.parse(src_line)]
+            emitted = [op.emit() for op in parsed_ops(src_line, parser)]
         except Exception as e:
             report.roundtrip.append(f"{path}: cannot emit {src_line.strip()!r}: {e}")
             continue
