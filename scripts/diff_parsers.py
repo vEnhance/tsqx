@@ -1,3 +1,5 @@
+#!/usr/bin/python
+
 """Compare the TSQX output of an older tsqx revision against this checkout.
 
 Usage: diff_parsers.py [--old-rev origin/main] [--ext .tsqx,.asy,.tex] PATH...

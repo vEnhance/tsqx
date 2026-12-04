@@ -1,3 +1,5 @@
+#!/usr/bin/python
+
 """Migrate Asymptote and TSQX source off the old TSQX preamble helpers.
 
 Usage: migrate_v2.py [--write] [--roundtrip] [--ext .asy,.tsqx,.tex] PATH...
