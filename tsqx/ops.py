@@ -1,47 +1,11 @@
-from typing import TypedDict
-
-from tsqx.functions import SPECIAL_FUNCTIONS, expand_special
-
-T_TOKEN = str | list[str] | list["T_TOKEN"]
-
-
-class T_OPSTRUCT(TypedDict):
-    op: "Op"
-    comment: str
-
-
-ARITHMETIC_OPERATORS = {"plus": "+", "minus": "-", "mult": "*", "divide": "/"}
+from tsqx.syntax import Node, emit
 
 
 class Op:
-    exp: T_TOKEN
-
-    def _join_exp(self, exp: T_TOKEN, join_str: str) -> str:
-        return join_str.join(self._emit_exp(e) for e in exp)
-
-    def _emit_exp(self, exp: T_TOKEN) -> str:
-        if not isinstance(exp, list):
-            return exp
-        if "," in exp:
-            return f"({self._join_exp(exp, ' ')})"
-        head, *tail = exp
-        if not tail:
-            return self._emit_exp(head) if isinstance(head, list) else head
-        elif tail[0] in ["--", "..", "^^"]:
-            return self._join_exp(exp, ", ")
-        elif (binop := ARITHMETIC_OPERATORS.get(str(head))) is not None:
-            return "(" + self._join_exp(tail, binop) + ")"
-        elif head in SPECIAL_FUNCTIONS:
-            assert isinstance(head, str)
-            return expand_special(head, [self._emit_exp(e) for e in tail])
-        else:
-            return f"{head}({self._join_exp(tail, ', ')})"
+    exp: Node
 
     def emit_exp(self) -> str:
-        res = self._join_exp(self.exp, "*")
-        for j in ["--", "..", "^^"]:
-            res = res.replace(f", {j}, ", j)
-        return res
+        return emit(self.exp)
 
     def emit(self) -> str:
         raise Exception("Operation not recognized")
@@ -56,21 +20,18 @@ class Blank(Op):
 
 
 class DirectCommand(Op):
-    def __init__(self, exp: str):
-        self.exp = exp
+    def __init__(self, text: str):
+        self.text = text
 
     def emit(self):
-        return self.exp
-
-    def post_emit(self):
-        return None
+        return self.text
 
 
 class Point(Op):
     def __init__(
         self,
         name: str,
-        exp: T_TOKEN,
+        exp: Node,
         dot: bool = True,
         label: bool = True,
         direction: str = "",
@@ -101,7 +62,7 @@ class Point(Op):
 class Draw(Op):
     def __init__(
         self,
-        exp: T_TOKEN,
+        exp: Node,
         fill: str | None = None,
         outline: str | None = None,
     ):

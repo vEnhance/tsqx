@@ -58,7 +58,10 @@ def main():
     args = argparser.parse_args()
     stream = open(args.fname, "r") if args.fname else sys.stdin
     emitter = Emitter(stream, **vars(args))
-    emitter.emit()
+    try:
+        emitter.emit()
+    except SyntaxError as e:
+        sys.exit(f"tsqx: {e}")
 
 
 if __name__ == "__main__":

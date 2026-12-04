@@ -1,7 +1,6 @@
 # TSQX language specification
 
-Status: **proposal**. This describes the language the rewritten parser will implement.
-Where it differs from the current implementation, see [Changes from the current parser](#changes-from-the-current-parser).
+This is the language tsqx implements. For differences from the parser it replaced, see [Changes from the previous parser](#changes-from-the-previous-parser).
 
 ## Overview
 
@@ -174,11 +173,11 @@ A call whose name is in this table is expanded instead of being emitted as a cal
 
 Errors are raised as `SyntaxError` with the line number and column.
 
-## Changes from the current parser
+## Changes from the previous parser
 
-Intended to be **output-identical** to the current implementation except for the following, which are bugs today.
+Output is identical to the previous parser except for the following, most of which were bugs.
 
-| input                  | today                            | proposed                        |
+| input                  | previous                         | now                             |
 | ---------------------- | -------------------------------- | ------------------------------- |
 | `P = A - B`            | `A(-B)`                          | `A-B`                           |
 | `P = (A+B)/2`          | crash                            | `(A+B)/2`                       |
@@ -192,8 +191,8 @@ Intended to be **output-identical** to the current implementation except for the
 | `P = A^2`              | `A^2` (passed through)           | error: `^` is not an operator   |
 | `P = (1, 2)`           | `(1 , 2)`                        | `(1, 2)` (whitespace only)      |
 
-One old form is not part of the grammar: a top-level comma outside brackets, e.g. `P = A, B`, which today gives the pair `(A , B)`.
-It will be checked against the existing corpus before deciding whether to keep it.
+One old form is not part of the grammar: a top-level comma outside brackets, e.g. `P = A, B`, which used to give the pair `(A , B)`.
+Write `P = (A, B)` instead.
 
-Compatibility is verified by running the old and new parsers over every TSQX line in the existing corpus.
-Every line whose output differs (ignoring whitespace) must appear in the table above or be approved explicitly.
+`scripts/diff_parsers.py` runs an older revision and the current checkout over a corpus of TSQX source
+and lists every line whose output differs (ignoring whitespace).

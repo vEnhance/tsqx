@@ -30,23 +30,20 @@ class Emitter:
             print(GENERIC_PREAMBLE % self.size)
 
         original_raw = ""
-        op_structs = []
-        for line in self.lines:
+        ops = []
+        for lineno, line in enumerate(self.lines, 1):
             original_raw += line
-            for op_struct in self.parser.parse(line):
-                op_structs.append(op_struct)
+            try:
+                ops.extend(self.parser.parse(line))
+            except SyntaxError as e:
+                raise SyntaxError(f"line {lineno}: {e}") from None
 
-        for op_struct in op_structs:
-            print(
-                (
-                    op_struct["op"].emit()
-                    + (f" // {c}" if (c := op_struct["comment"].rstrip()) else "")
-                ).strip()
-            )
+        for op in ops:
+            print(op.emit())
         print()
 
-        for op_struct in op_structs:
-            if out := op_struct["op"].post_emit():
+        for op in ops:
+            if out := op.post_emit():
                 print(out)
 
         if not self.terse:
