@@ -2,14 +2,14 @@ from dataclasses import dataclass
 
 from tsqx.functions import SPECIAL_FUNCTIONS, expand_special
 
-PATH, SUM, PRODUCT, UNARY, PRIMARY = range(1, 6)
+PATH, SUM, APPLY, PRODUCT, UNARY, PRIMARY = range(1, 7)
 
 BINARY_PRECEDENCE = {"+": SUM, "-": SUM, "*": PRODUCT, "/": PRODUCT}
 
 SPECIAL_PRECEDENCE = {
-    "foot": PRODUCT,
-    "refl": PRODUCT,
-    "reflpoint": PRODUCT,
+    "foot": APPLY,
+    "refl": APPLY,
+    "reflpoint": SUM,
     "second": SUM,
 }
 
@@ -109,8 +109,11 @@ def _emit(node: Node) -> tuple[str, int]:
             return "-" + _at_least(operand, UNARY), UNARY
         case BinOp(op, left, right):
             level = BINARY_PRECEDENCE[op]
-            right_min = level + 1 if op in "-/" else level
-            return _at_least(left, level) + op + _at_least(right, right_min), level
+            if level == PRODUCT:
+                left_min, right_min = APPLY, PRODUCT + (op == "/")
+            else:
+                left_min, right_min = SUM, SUM + (op == "-")
+            return _at_least(left, left_min) + op + _at_least(right, right_min), level
         case Path(items, joins):
             text = _at_least(items[0], SUM)
             for join, item in zip(joins, items[1:]):
@@ -125,7 +128,7 @@ def _emit(node: Node) -> tuple[str, int]:
                 return expand_special(name, emitted), prec
             return f"{asy_name(name)}({', '.join(emitted)})", PRIMARY
         case Chain(parts):
-            return "*".join(_at_least(p, PRODUCT) for p in parts), PRODUCT
+            return "*".join(_at_least(p, APPLY) for p in parts), APPLY
     raise TypeError(f"unknown node {node!r}")
 
 

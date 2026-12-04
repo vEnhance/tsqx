@@ -18,18 +18,26 @@ ASY_CASES = [
     ("pair U = 2*foot(A, B, C)-A;", "pair U = reflect(B, C)*A;"),
     (
         "pair S = -X+2*foot(circumcenter(A, X, D), X, H);",
-        "pair S = -X+2*projection(X, H)*circumcenter(A, X, D);",
+        "pair S = -X+2*(projection(X, H)*circumcenter(A, X, D));",
     ),
-    ("pair T = -X+2*foot(O, H, X);", "pair T = -X+2*projection(X, H)*O;"),
+    ("pair T = -X+2*foot(O, H, X);", "pair T = -X+2*(projection(X, H)*O);"),
     (
         "pair V = -Y+2*foot(O, A, B);",
-        "pair V = rotate(180, projection(A, B)*O)*Y;",
+        "pair V = -Y+2*(projection(A, B)*O);",
     ),
     (
         "pair W = foot(foot(A, B, C), D, E);",
         "pair W = projection(D, E)*(projection(B, C)*A);",
     ),
-    ("pair Z = B-A+2*foot(A, B, C);", "pair Z = B-A+2*projection(B, C)*A;"),
+    ("pair Z = B-A+2*foot(A, B, C);", "pair Z = B-A+2*(projection(B, C)*A);"),
+    ("pair U = -foot(A, B, C);", "pair U = -(projection(B, C)*A);"),
+    ("pair W = A-foot(P, B, C);", "pair W = A-projection(B, C)*P;"),
+    ("pair R = foot(A, B, C)*2;", "pair R = projection(B, C)*A*2;"),
+    ("pair Q = f(A)*foot(A, B, C);", "pair Q = f(A)*(projection(B, C)*A);"),
+    (
+        "pair Q = shift((0, 1))*rotate(-30, E)*foot(A, B, C);",
+        "pair Q = shift((0, 1))*rotate(-30, E)*projection(B, C)*A;",
+    ),
     ("draw(CP(O, A));", "draw(circle(O, abs(A-O)));"),
     (
         "pair L = OP(CR(O, 2), A--B);",
