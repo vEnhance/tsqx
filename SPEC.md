@@ -23,7 +23,7 @@ The core rule of the expression language is:
 
 Lines are processed in this order:
 
-1. A line whose first character is `!` is raw Asymptote. The rest of the line is emitted unchanged, including any `#`.
+1. A line whose first non-blank character is `!` is raw Asymptote. The rest of the line is emitted unchanged, including any `#`.
 2. Otherwise, everything from the first `#` is a comment. Comments are not copied into the generated code; they survive only in the appended source block.
 3. A line with no tokens left is blank.
 4. A line starting with `~` is a macro.

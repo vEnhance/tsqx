@@ -261,8 +261,8 @@ class Parser:
             yield Point(asy_name(name), Verbatim(exp))
 
     def parse(self, line: str) -> Generator[Op, None, None]:
-        if line.startswith("!"):
-            yield DirectCommand(line[1:].strip())
+        if line.lstrip().startswith("!"):
+            yield DirectCommand(line.lstrip()[1:].strip())
             return
         code = line.partition("#")[0].strip()
         if not code:

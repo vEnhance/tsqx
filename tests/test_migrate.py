@@ -138,3 +138,29 @@ def test_migrated_source_matches_migrated_output(tmp_path, capsys):
     migrate_v2.migrate_file(path, write=True, roundtrip=True, report=report)
     assert path.read_text() == generated
     assert report.unhandled == [] and report.roundtrip == []
+
+
+INDENTED_TEX = r"""\begin{asy}
+  size(6cm);
+  size(7cm); // big
+  pair A = projection(B, C)*D;
+
+  /* --------------------------------+
+  | TSQX: by Evan Chen and CJ Quines |
+  | https://github.com/vEnhance/tsqx |
+  +----------------------------------+
+  !size(6cm);
+  !size(7cm); // big
+  A = foot D B C
+  */
+\end{asy}
+"""
+
+
+def test_roundtrip_indented_raw_lines(tmp_path):
+    path = tmp_path / "x.tex"
+    path.write_text(INDENTED_TEX)
+    report = migrate_v2.Report()
+    migrate_v2.migrate_file(path, write=True, roundtrip=True, report=report)
+    assert report.unhandled == [] and report.roundtrip == []
+    assert "!size(7cm); // big\n  A = foot D B C" in path.read_text()
