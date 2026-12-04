@@ -29,6 +29,7 @@ MINUS_ATOM = re.compile(r"^\s*-\s*(" + ATOM + r")(?=\s*(?:$|[;),+-]))")
 TSQX_IDIOM = re.compile(
     r"^(?P<lhs>[^=]*=\s*)-\s*(?P<X>" + ATOM + r")\s*\+\s*2\s*\*\s*foot(?P<rest>.*)$"
 )
+POINT_LHS = re.compile(r"\s*([A-Za-z_][\w'&]*)(?:\s+[^\s=]+)*\s*=")
 BANNER = "| TSQX: by Evan Chen and CJ Quines |"
 BANNER_END = "+----------------------------------+"
 ASY_BEGIN = re.compile(r"\\begin\{asy(?:def)?\}")
@@ -190,6 +191,10 @@ def migrate_asy_line(body: str) -> str:
     return migrate_asy(code) + comment
 
 
+def asy_name(name: str) -> str:
+    return name.replace("'", "_prime").replace("&", "_asterisk")
+
+
 def parsed_ops(line: str, parser: Parser | None = None) -> list:
     results = (parser or Parser()).parse(line)
     return [r["op"] if isinstance(r, dict) else r for r in results]
@@ -220,10 +225,11 @@ def migrate_tsqx_line(body: str) -> str:
     stripped = code.rstrip()
     new_code = migrate_tsqx(stripped)
     if new_code != stripped:
-        old_point, new_point = parsed_point(stripped), parsed_point(new_code)
-        if old_point is None:
+        old_name = POINT_LHS.match(stripped)
+        if old_name is None:
             raise Unhandled("not a TSQX point definition")
-        if new_point is None or new_point.name != old_point.name:
+        new_point = parsed_point(new_code)
+        if new_point is None or new_point.name != asy_name(old_name[1]):
             raise Unhandled("rewrite is not a valid TSQX point definition")
         if not emits_cleanly(new_point):
             raise Unhandled("rewrite does not emit cleanly")
