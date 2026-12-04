@@ -31,10 +31,12 @@ class Emitter:
 
         original_raw = ""
         op_structs = []
-        for line in self.lines:
+        for lineno, line in enumerate(self.lines, 1):
             original_raw += line
-            for op_struct in self.parser.parse(line):
-                op_structs.append(op_struct)
+            try:
+                op_structs.extend(self.parser.parse(line))
+            except SyntaxError as e:
+                raise SyntaxError(f"line {lineno}: {e}") from None
 
         for op_struct in op_structs:
             print(

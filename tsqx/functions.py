@@ -27,13 +27,22 @@ SPECIAL_FUNCTIONS: dict[str, Callable[..., str]] = {
     "CP": lambda P, A: f"circle({P}, abs({A}-{_wrap(P)}))",
     "CR": lambda P, r: f"circle({P}, {r})",
     "IP": lambda p, q: f"intersectionpoints((path) {_wrap(p)}, (path) {_wrap(q)})[0]",
+    "plus": lambda *args: "(" + "+".join(args) + ")",
+    "minus": lambda *args: "(" + "-".join(args) + ")",
+    "mult": lambda *args: "(" + "*".join(args) + ")",
+    "divide": lambda *args: "(" + "/".join(args) + ")",
     "OP": lambda p, q: f"intersectionpoints((path) {_wrap(p)}, (path) {_wrap(q)})[1]",
 }
 
 
 def expand_special(name: str, args: list[str]) -> str:
     fn = SPECIAL_FUNCTIONS[name]
-    arity = len(inspect.signature(fn).parameters)
+    params = inspect.signature(fn).parameters.values()
+    if any(p.kind is p.VAR_POSITIONAL for p in params):
+        if not args:
+            raise SyntaxError(f"{name} takes at least 1 argument")
+        return fn(*args)
+    arity = len(params)
     if len(args) != arity:
         raise SyntaxError(f"{name} takes {arity} arguments but got {len(args)}")
     return fn(*args)
