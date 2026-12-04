@@ -258,6 +258,7 @@ SPEC_CASES = [
     ("P = midpoint A--B C", "pair P = midpoint(A--B, C);"),
     ('P = f("$x$", A)', 'pair P = f("$x$", A);'),
     ("P' = A'", "pair P_prime = A_prime;"),
+    ("  !size(6cm);", "size(6cm);"),
     ("A--B / linewidth(2)", "draw(A--B, linewidth(2));"),
     ("A--B / dashed+blue", "draw(A--B, dashed+blue);"),
     ("(A/2)--B / red", "draw((A/2)--B, red);"),

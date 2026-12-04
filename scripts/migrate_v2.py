@@ -273,10 +273,11 @@ def roundtrip_check(
         try:
             emitted = [op.emit() for op in parsed_ops(src_line, parser)]
         except Exception as e:
-            report.roundtrip.append(f"{path}: cannot emit {src_line.strip()!r}: {e}")
+            src = src_line.rstrip("\r\n")
+            report.roundtrip.append(f"{path}: cannot emit {src!r}: {e}")
             continue
         for out in emitted:
-            if out and out not in body:
+            if out and out.split("//")[0].strip() not in body:
                 report.roundtrip.append(f"{path}: {out!r} missing from body")
 
 
