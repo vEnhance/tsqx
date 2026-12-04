@@ -9,9 +9,11 @@ import os
 import re
 import sys
 from dataclasses import dataclass, field
+from enum import Enum, auto
 from pathlib import Path
 
 from tsqx.functions import expand_special
+from tsqx.ops import Point
 from tsqx.parser import Parser
 
 HELPERS = ("foot", "CP", "CR", "IP", "OP")
@@ -29,6 +31,8 @@ TSQX_IDIOM = re.compile(
 )
 BANNER = "| TSQX: by Evan Chen and CJ Quines |"
 BANNER_END = "+----------------------------------+"
+ASY_BEGIN = re.compile(r"\\begin\{asy(?:def)?\}")
+ASY_END = re.compile(r"\\end\{asy(?:def)?\}")
 
 
 class Unhandled(Exception):
@@ -111,6 +115,14 @@ def migrate_asy(code: str) -> str:
     return code
 
 
+def to_bare(exp: str) -> str:
+    m = re.fullmatch(r"(\w+)\((.*)\)", exp)
+    if m is None or matching_paren(exp, len(m.group(1))) != len(exp) - 1:
+        return exp
+    args = [to_bare(a) for a in split_top_level(m.group(2), ",")]
+    return "(" + " ".join([m.group(1), *args]) + ")"
+
+
 def migrate_tsqx(code: str) -> str:
     m = TSQX_IDIOM.match(code)
     if m is None:
@@ -122,41 +134,108 @@ def migrate_tsqx(code: str) -> str:
         close = matching_paren(rest, 0)
         if rest[close + 1 :].strip():
             raise Unhandled("expression continues after foot(...)")
-        args = split_top_level(rest[1:close], ",")
-        to_foot = "foot({}, {}, {})".format
+        args = [to_bare(a) for a in split_top_level(rest[1:close], ",")]
     else:
         args = split_top_level(rest, " ")
-        to_foot = "(foot {} {} {})".format
     if len(args) != 3:
         raise Unhandled(f"foot got {len(args)} arguments")
     func, func_args = classify(m.group("X"), *args)
     if func == "reflpoint":
-        func_args[1] = to_foot(*args)
+        func_args[1] = "(foot {} {} {})".format(*args)
     return m.group("lhs") + " ".join([func, *func_args])
 
 
-def migrate_line(line: str) -> str:
-    body = line.rstrip("\r\n")
-    newline = line[len(body) :]
-    if "//" in body:
-        code, comment = body.split("//", 1)
-        comment = "//" + comment
-    elif "#" in body and not body.rstrip().endswith(";"):
-        code, comment = body.split("#", 1)
-        comment = "#" + comment
-    else:
-        code, comment = body, ""
-    stripped = code.rstrip()
+class Mode(Enum):
+    SKIP = auto()
+    ASY = auto()
+    TSQX = auto()
+
+
+def line_modes(lines: list[str], suffix: str) -> list[Mode]:
+    if suffix == ".tsqx":
+        return [Mode.TSQX] * len(lines)
+    modes = []
+    in_asy = suffix == ".asy"
+    banner = None
+    for line in lines:
+        s = line.strip()
+        if not in_asy:
+            modes.append(Mode.SKIP)
+            in_asy = bool(ASY_BEGIN.match(s))
+        elif ASY_END.match(s) and suffix != ".asy":
+            modes.append(Mode.SKIP)
+            in_asy = False
+        elif banner == "source" and not s.startswith("*/"):
+            modes.append(Mode.TSQX)
+        else:
+            modes.append(Mode.SKIP if banner or s == BANNER else Mode.ASY)
+            if s == BANNER:
+                banner = "header"
+            elif banner == "header" and s == BANNER_END:
+                banner = "source"
+            elif banner == "source":
+                banner = None
+    return modes
+
+
+def split_comment(body: str, marker: str) -> tuple[str, str]:
+    code, sep, comment = body.partition(marker)
+    return code, sep + comment
+
+
+def migrate_asy_line(body: str) -> str:
+    code, comment = split_comment(body, "//")
     if code.count("(") != code.count(")") and PREFILTER.search(code):
         raise Unhandled("statement spans multiple lines")
-    if stripped.endswith(";"):
-        new_code = migrate_asy(code)
+    return migrate_asy(code) + comment
+
+
+def parsed_point(line: str) -> Point | None:
+    try:
+        ops = [s["op"] for s in Parser().parse(line)]
+    except (SyntaxError, AssertionError, IndexError):
+        return None
+    points = [op for op in ops if isinstance(op, Point)]
+    return points[0] if len(points) == 1 else None
+
+
+def emits_cleanly(point: Point) -> bool:
+    try:
+        out = point.emit()
+    except (SyntaxError, AssertionError, IndexError):
+        return False
+    return ", ," not in out
+
+
+def migrate_tsqx_line(body: str) -> str:
+    if body.lstrip().startswith("!"):
+        indent, rest = body.split("!", 1)
+        return indent + "!" + migrate_asy_line(rest)
+    code, comment = split_comment(body, "#")
+    stripped = code.rstrip()
+    new_code = migrate_tsqx(stripped)
+    if new_code != stripped:
+        old_point, new_point = parsed_point(stripped), parsed_point(new_code)
+        if old_point is None:
+            raise Unhandled("not a TSQX point definition")
+        if new_point is None or new_point.name != old_point.name:
+            raise Unhandled("rewrite is not a valid TSQX point definition")
+        if not emits_cleanly(new_point):
+            raise Unhandled("rewrite does not emit cleanly")
+    return new_code + code[len(stripped) :] + comment
+
+
+def migrate_line(line: str, mode: Mode) -> str:
+    if mode is Mode.SKIP:
+        return line
+    body = line.rstrip("\r\n")
+    if mode is Mode.ASY:
+        new_body = migrate_asy_line(body)
     else:
-        trailing = code[len(stripped) :]
-        new_code = migrate_tsqx(stripped) + trailing
-    if re.search(r"\bLine\(", new_code):
+        new_body = migrate_tsqx_line(body)
+    if re.search(r"\bLine\(", new_body.split("//")[0]):
         raise Unhandled("Line(...) has no native equivalent")
-    return new_code + comment + newline
+    return new_body + line[len(body) :]
 
 
 @dataclass
@@ -167,15 +246,19 @@ class Report:
     roundtrip: list[str] = field(default_factory=list)
 
 
-def roundtrip_check(path: Path, lines: list[str], report: Report) -> None:
-    text = "".join(lines)
-    if BANNER not in text:
+def roundtrip_check(
+    path: Path, lines: list[str], modes: list[Mode], report: Report
+) -> None:
+    source = [line for line, mode in zip(lines, modes) if mode is Mode.TSQX]
+    if not source or path.suffix == ".tsqx":
         return
-    after_banner = text.split(BANNER, 1)[1]
-    source = after_banner.split(BANNER_END, 1)[-1].split("*/", 1)[0]
-    body = {line.split("//")[0].strip() for line in lines}
+    body = {
+        line.split("//")[0].strip()
+        for line, mode in zip(lines, modes)
+        if mode is Mode.ASY
+    }
     parser = Parser()
-    for src_line in source.splitlines():
+    for src_line in source:
         try:
             emitted = [s["op"].emit() for s in parser.parse(src_line)]
         except Exception as e:
@@ -194,15 +277,16 @@ def migrate_file(path: Path, write: bool, roundtrip: bool, report: Report) -> No
     if not PREFILTER.search(text) and not roundtrip:
         return
     old = text.splitlines(keepends=True)
+    modes = line_modes(old, path.suffix)
     new = []
-    for lineno, line in enumerate(old, 1):
+    for lineno, (line, mode) in enumerate(zip(old, modes), 1):
         try:
-            new.append(migrate_line(line))
+            new.append(migrate_line(line, mode))
         except Unhandled as e:
             report.unhandled.append(f"{path}:{lineno}: {e}: {line.strip()}")
             new.append(line)
     if roundtrip:
-        roundtrip_check(path, new, report)
+        roundtrip_check(path, new, modes, report)
     if new == old:
         return
     report.changed_files += 1
