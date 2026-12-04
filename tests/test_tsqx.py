@@ -50,17 +50,17 @@ A--B--C--cycle / lightgray / blue
 A--B--C--cycle / 0.2 lightgray / dashed blue
 A--B--C--cycle / 0.2 lightgray /"""
 
-TEST_OUTPUT = r"""pair A = dir(110); // via ~triangle
-pair B = dir(210); // via ~triangle
-pair C = dir(330); // via ~triangle
+TEST_OUTPUT = r"""pair A = dir(110);
+pair B = dir(210);
+pair C = dir(330);
 
 pair P = (1, 2);
 pair P = projection(B, C)*A;
 pair P = projection(B, C)*A;
 pair P = dir(180);
 
-//  comment
-pair P = dir(1, 2); //  comment
+
+pair P = dir(1, 2);
 
 pair P_1 = projection(B, C)*A;
 pair P_2 = projection(B, C)*A;

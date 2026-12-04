@@ -2,7 +2,7 @@ import re
 from typing import Any, Generator
 
 from tsqx.lexer import Token, tokenize
-from tsqx.ops import T_OPSTRUCT, Blank, DirectCommand, Draw, Point
+from tsqx.ops import Blank, DirectCommand, Draw, Op, Point
 from tsqx.syntax import (
     BinOp,
     Call,
@@ -253,32 +253,25 @@ class Parser:
         outline = "+".join(emit(p) for p in outline_pens)
         return Draw(exp, fill=fill, outline=outline)
 
-    def parse_macro(self, text: str, comment: str) -> Generator[T_OPSTRUCT, None, None]:
+    def parse_macro(self, text: str) -> Generator[Op, None, None]:
         if not text.split():
             raise SyntaxError("missing macro name after '~'")
         kind, *names = text.split()
-        if comment:
-            yield {"op": Blank(), "comment": comment}
         for name, exp in zip(names, generate_points(kind, len(names))):
-            yield {
-                "op": Point(asy_name(name), Verbatim(exp)),
-                "comment": f"via ~{kind}",
-            }
+            yield Point(asy_name(name), Verbatim(exp))
 
-    def parse(self, line: str) -> Generator[T_OPSTRUCT, None, None]:
+    def parse(self, line: str) -> Generator[Op, None, None]:
         if line.startswith("!"):
-            yield {"op": DirectCommand(line[1:].strip()), "comment": ""}
+            yield DirectCommand(line[1:].strip())
             return
-        code, _, comment = line.partition("#")
-        code = code.strip()
+        code = line.partition("#")[0].strip()
         if not code:
-            yield {"op": Blank(), "comment": comment}
+            yield Blank()
         elif code.startswith("~"):
-            yield from self.parse_macro(code[1:], comment)
+            yield from self.parse_macro(code[1:])
         elif "=" in code:
             name_part, expr_part = code.split("=", 1)
             name, options = self.parse_name(name_part)
-            point = Point(name, parse_expression(expr_part), **options)
-            yield {"op": point, "comment": comment}
+            yield Point(name, parse_expression(expr_part), **options)
         else:
-            yield {"op": self.parse_draw(code), "comment": comment}
+            yield self.parse_draw(code)

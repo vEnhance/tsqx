@@ -1,11 +1,4 @@
-from typing import TypedDict
-
 from tsqx.syntax import Node, emit
-
-
-class T_OPSTRUCT(TypedDict):
-    op: "Op"
-    comment: str
 
 
 class Op:

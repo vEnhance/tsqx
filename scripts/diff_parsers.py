@@ -31,8 +31,9 @@ for line in json.load(sys.stdin):
     try:
         out = []
         for s in Parser().parse(line):
-            out.append(s["op"].emit())
-            out.append(s["op"].post_emit() or "")
+            op = s["op"] if isinstance(s, dict) else s
+            out.append(op.emit())
+            out.append(op.post_emit() or "")
         results.append("\\n".join(o for o in out if o))
     except Exception as e:
         results.append(f"ERROR {type(e).__name__}: {e}")
