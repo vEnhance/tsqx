@@ -6,9 +6,8 @@ descended from the older [TSQ](https://github.com/vEnhance/dotfiles/blob/783dbb4
 
 ## Installation
 
-`pip install tsqx`
-
-Or, Arch Linux users can use [AUR](https://aur.archlinux.org/packages/tsqx).
+- With uv: use `uv tool install tsqx`
+- Arch Linux users can use [AUR](https://aur.archlinux.org/packages/tsqx).
 
 ## Syntax highlighting
 
