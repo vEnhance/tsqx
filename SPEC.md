@@ -25,7 +25,7 @@ The core rule of the expression language is:
 Lines are processed in this order:
 
 1. A line whose first character is `!` is raw Asymptote. The rest of the line is emitted unchanged, including any `#`.
-2. Otherwise, everything from the first `#` is a comment. It is carried to the output as a `//` comment.
+2. Otherwise, everything from the first `#` is a comment. Comments are not copied into the generated code; they survive only in the appended source block.
 3. A line with no tokens left is blank.
 4. A line starting with `~` is a macro.
 5. A line containing `=` is a point definition.
@@ -40,7 +40,7 @@ macro := '~' ('triangle' | 'regular') NAME+
 - `~triangle A B C` defines `A = dir(110)`, `B = dir(210)`, `C = dir(330)`.
 - `~regular P1 … Pn` defines the vertices of a regular n-gon, `Pk = dir(90 + 360(k-1)/n)`.
 
-Each generated point gets the comment `via ~triangle` / `via ~regular` and the default dot and label.
+Each generated point gets the default dot and label.
 
 ### Point definitions
 
@@ -168,7 +168,7 @@ A call whose name is in this table is expanded instead of being emitted as a cal
 
 1. The preamble (only with `--pre`): `import geometry;`, `size(…);`, and the TeX settings.
 2. One line per input line, in order: `pair NAME = EXPR;`, `draw(…);` / `filldraw(…);`, raw lines, and blank or comment-only lines.
-   A `#` comment becomes a trailing `// comment`.
+   A line with only a comment emits a blank line.
 3. A blank line, then the dots and labels for each point: `dot("$NAME$", NAME, DIR);`, `label(…)`, or `dot(NAME);`.
 4. Unless `--terse`, a `/* … */` block with the TSQX banner and the original source.
 
@@ -188,6 +188,7 @@ Intended to be **output-identical** to the current implementation except for the
 | `P = -X+2*foot A B C`  | `-X+2*foot(A, B, C)` (undefined) | error                           |
 | `A--B / linewidth(2)`  | `linewidth(+2+)`                 | `linewidth(2)`                  |
 | `P N2 = A`             | traceback                        | `SyntaxError` naming the column |
+| `P = A # note`         | `pair P = A; //  note`           | `pair P = A;`                   |
 | `P = A^2`              | `A^2` (passed through)           | error: `^` is not an operator   |
 | `P = (1, 2)`           | `(1 , 2)`                        | `(1, 2)` (whitespace only)      |
 
