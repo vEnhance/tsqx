@@ -21,8 +21,8 @@ Consider the following snippet:
 
 ```text
 ~triangle A B C
-D ;= foot A B C
-E := midpoint A--B
+D ;= foot A B C         # ;= means only label, no point
+E := midpoint A--B      # := means neither label nor point
 F' 90 = (rotate -30 E)(extension A (foot A B C) C E)
 
 circumcircle A B C / 0.2 lightgray /
@@ -75,8 +75,7 @@ It has a few command line arguments:
 - `--size` / `-s`:
   Sets the image size in the preamble. Default is 8cm.
 - `--soft-label` / `-b`:
-  Regular `=` labels points without dotting them,
-  and `;=` dots and labels them.
+  Switches the roles of `=` and `;=`.
 - `--terse` / `-t`:
   Omits the TSQX banner and the copy of the original source
   normally appended at the end of the output.
@@ -143,6 +142,9 @@ but we also support underscore, apostrophe, and `&` for stars
 | `P_1`     | $P_1$       | `P_1`          |
 | `P'`      | $P'$        | `P_prime`      |
 | `P&`      | $P^{\ast}$  | `P_asterisk`   |
+
+The apostrophe and ampersand can be used in expressions,
+even when they would be illegal in Asymptote.
 
 ### Drawing expressions
 
