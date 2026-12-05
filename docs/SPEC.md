@@ -1,6 +1,8 @@
 # TSQX language specification
 
-This is the language tsqx implements. For differences from the parser it replaced, see [Changes from the previous parser](#changes-from-the-previous-parser).
+This is the language tsqx implements.
+For differences from the parser it replaced,
+see [Changes from v1](#changes-from-v1).
 
 ## Overview
 
@@ -179,7 +181,7 @@ A call whose name is in this table is expanded instead of being emitted as a cal
 
 Errors are raised as `SyntaxError` with the line number and column.
 
-## Changes from the previous parser
+## Changes from v1
 
 Output is identical to the previous parser except for the following, most of which were bugs.
 

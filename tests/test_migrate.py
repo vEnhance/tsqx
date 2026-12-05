@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 spec = importlib.util.spec_from_file_location(
-    "migrate_v2", Path(__file__).parent.parent / "scripts" / "migrate_v2.py"
+    "migrate_v2", Path(__file__).parent.parent / "docs" / "migrate_v2.py"
 )
 assert spec is not None and spec.loader is not None
 migrate_v2 = importlib.util.module_from_spec(spec)
