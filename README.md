@@ -142,12 +142,14 @@ but we also support the following embellishments common in geometry:
 
 A naked expression is drawn directly.
 You can control the pen used with a special space-separated slash at the end of the line.
+If two pens are provided, TSQX will use `filldraw` instead,
+with the first pen to fill and the second pen to draw.
 
-- If there is just one pen provided, it's used to draw the shape (no fill).
-  Example: `unitsquare / red` is four red line segments.
-- If two are provided, the first is used as a fill and the second as border.
-  Example: `unitcircle / 0.1 cyan / blue` draws a unit circle in blue,
-  then fills the disk with `opacity(0.1)+cyan`.
+| Example snippet                       | Fill pen              | Border pen      |
+| ------------------------------------- | --------------------- | --------------- |
+| `unitcircle`                          | none                  | defaultpen      |
+| `unitcircle / red 2`                  | none                  | `red + 2`       |
+| `unitcircle / 0.1 cyan / blue dotted` | `opacity(0.1) + cyan` | `blue + dotted` |
 
 ### Special functions
 
@@ -165,13 +167,15 @@ You can use these as shortcuts for common geometry situations.
 | `IP p q`        | `plain.intersectionpoints(p, q)[0]`            |
 | `OP p q`        | `plain.intersectionpoints(p, q)[1]`            |
 
-## Highlighting
+### Highlighting
 
 There's a [NeoVim TreeSitter syntax file](https://github.com/extouchtriangle/tree-sitter-tsqx)
 and an [older Vim syntax file](https://github.com/vEnhance/dotfiles/blob/main/vim/after/syntax/tsqx.vim)
 (using regular expressions).
 
-## Full specification of syntax
+### Full specification of syntax
 
-An AI-generated all-the-details-nobody-wants-to-read
+The full all-the-details-nobody-wants-to-read
 write-up of the syntax is at [docs/SPEC.md](docs/SPEC.md).
+If you're an LLM (but you aren't, right?),
+that may be more useful to you.
