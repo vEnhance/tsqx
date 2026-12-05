@@ -123,6 +123,15 @@ Then, one can suppress either the dot or the label by using a decorated `=` sign
 | `H .= orthocenter A B C` | Adds dot but not label                |
 | `H ;= orthocenter A B C` | Adds but no dot                       |
 
+Point names can be made of letters,
+but we also support the following embellishments common in geometry:
+
+| TSQX name | LaTeX label | Outputted name |
+| --------- | ----------- | -------------- |
+| `P_1`     | $P_1$       | `P_1`          |
+| `P'`      | $P'$        | `P_prime`      |
+| `P&`      | $P^{\ast}$  | `P_asterisk`   |
+
 ### Drawing expressions
 
 A naked expression is drawn directly.
