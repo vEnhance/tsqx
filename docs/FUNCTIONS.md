@@ -22,5 +22,5 @@
 These return `void`, so they need to be written as raw Asymptote with `!`,
 e.g. `!markrightangle(A, O, B);`.
 
-- `markangle(A, O, B)` from `markers` (loaded by `geometry`)
-- `markrightangle(A, O, B)` from `geometry`
+- `!markangle(A, O, B)` from `markers` (loaded by `geometry`)
+- `!markrightangle(A, O, B)` from `geometry`
