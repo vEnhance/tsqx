@@ -83,7 +83,7 @@ It has a few command line arguments:
 
 See `tsqx --help` for more.
 
-## Input syntax
+## The TSQX language
 
 There are several types of commands:
 
@@ -94,6 +94,8 @@ There are several types of commands:
   - `~regular A B C ...`. Assigns to ABC... points of a regular polygon.
 - Point definitions are made like `P = dir 110`.
 - Expressions are drawn directly like `circumcircle A B C`.
+
+### Lisp-like syntax
 
 Expressions in TSQX are written as in a Lisp.
 So for example, `circumcircle A (foot B C D) E`
