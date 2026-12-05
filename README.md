@@ -97,17 +97,19 @@ There are several types of commands:
 
 ### Lisp-like syntax
 
-Expressions in TSQX are written as in a Lisp.
-So for example, `circumcircle A (foot B C D) E`
-produces `circumcircle(A, foot(B, C, D), E)`.
-It's also possible to use comma-separated syntax or mix them,
-e.g. `circumcircle(A, (foot B C D), E)` also works.
-Some basic arithmetic is supported,
-like `(A+B)/2` being interpreted in the obvious way.
+All of the following are equivalent:
+
+```text
+circumcircle A (foot B C D) E        # recommended form
+circumcircle A foot(B,C,D) E         # also works
+circumcircle(A, foot(B, C, D), E)    # also works
+circumcircle(A, (foot B C D), E)     # also works
+```
 
 You can see a list of functions at [docs/FUNCTIONS.md](docs/FUNCTIONS.md).
+Some basic arithmetic operation is supported too, e.g. `(A+B)/2` works.
 
-### Point definitions
+### Point definitions and auto-labeling
 
 For example, consider
 
@@ -115,24 +117,26 @@ For example, consider
 H 90 = orthocenter A B C
 ```
 
-This defines `pair H = orthocenter(A,B,C)`, then dots and labels $H$ with direction `dir(90)`.
+This defines `pair H = orthocenter(A,B,C)`, then dots and labels $H$
+with direction `dir(90)` (so the label appears north, above the point).
+
 The label direction can be a degree measure (recommended)
 or a polar measure like `2R30` (for `2*dir(30)`).
 Compass directions are possible but discouraged.
-
 If no direction is specified, `dir(P)` is used as a default for the point `P`.
 
-Then, one can suppress either the dot or the label by using a decorated `=` sign:
+One can suppress either the dot or the label by using a decorated `=` sign.
 
-| Definition               | Behavior                              |
-| ------------------------ | ------------------------------------- |
-| `H = orthocenter A B C`  | Adds dot and label                    |
-| `H := orthocenter A B C` | Defines point only, no visible output |
-| `H .= orthocenter A B C` | Adds dot but not label                |
-| `H ;= orthocenter A B C` | Adds label but no dot                 |
+| Definition               | Behavior                                    |
+| ------------------------ | ------------------------------------------- |
+| `H = orthocenter A B C`  | Adds dot and label                          |
+| `H := orthocenter A B C` | Defines point only, no visible output       |
+| `H .= orthocenter A B C` | Adds dot but not label                      |
+| `H ;= orthocenter A B C` | Adds label but no dot (direction supported) |
 
 Point names can be made of letters,
-but we also support the following embellishments common in geometry:
+but we also support underscore, apostrophe, and `&` for stars
+(instead of `*` to avoid confusion with multiplication).
 
 | TSQX name | LaTeX label | Outputted name |
 | --------- | ----------- | -------------- |
