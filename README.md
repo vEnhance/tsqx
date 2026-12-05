@@ -63,7 +63,7 @@ Which makes the diagram:
 It always writes to `stdout`.
 
 ```console
-tsqx input.txt > output.asy
+tsqx input.tsqx > output.asy
 ```
 
 It has a few command line arguments:
