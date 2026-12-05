@@ -4,7 +4,8 @@
 for Euclidean geometry diagrams
 descended from the older [TSQ](https://github.com/vEnhance/dotfiles/blob/783dbb40628ba92d76ff51c228789b66522631d2/py-scripts/tsq.py).
 
-v2 has several backwards incompatible changes dropping olympiad/cse5,
+**v2.0.0 (December 2026)**:
+Has several backwards incompatible changes dropping olympiad/cse5,
 and new special functions.
 See [docs/CHANGELOG.md](docs/CHANGELOG.md).
 
