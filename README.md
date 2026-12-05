@@ -6,7 +6,7 @@ descended from the older [TSQ](https://github.com/vEnhance/dotfiles/blob/783dbb4
 
 v2 has several backwards incompatible changes dropping olympiad/cse5,
 and new special functions.
-See <docs/CHANGELOG.md>.
+See [docs/CHANGELOG.md](docs/CHANGELOG.md).
 
 ## Installation
 
@@ -30,7 +30,7 @@ A--D
 B--F' / dashed blue
 ```
 
-This generates the following Asympote code:
+This generates the following Asymptote code:
 
 ```cpp
 pair A = dir(110);
@@ -65,17 +65,22 @@ It always writes to `stdout`.
 tsqx input.txt > output.asy
 ```
 
-See `tsqx --help` for more.
-
-It has a few Command line arguments:
+It has a few command line arguments:
 
 - `--pre` / `-p`:
   Adds an Asymptote preamble that runs `import geometry`.
-  It also imports `amsmath`, `amssymb`, sets a default size,
+  It also loads `amsmath` and `amssymb`, sets the image size,
+  and sets the output to PDF via `pdflatex`.
 - `--size` / `-s`:
   Sets the image size in the preamble. Default is 8cm.
-- `--soft-label`, `-b`:
-  Regular `=` does not dot points, only labels them.
+- `--soft-label` / `-b`:
+  Regular `=` labels points without dotting them,
+  and `;=` dots and labels them.
+- `--terse` / `-t`:
+  Omits the TSQX banner and the copy of the original source
+  normally appended at the end of the output.
+
+See `tsqx --help` for more.
 
 ## Input syntax
 
@@ -83,10 +88,10 @@ There are several types of commands:
 
 - Starting a line with `!` makes it raw Asymptote passed directly.
 - A hashtag `#` can be used for comments.
-- There are two special macros `~triangle` and `~regular A B C`:
+- There are two special macros, `~triangle A B C` and `~regular A B C ...`:
   - `~triangle A B C`. Assign to ABC points of an acute triangle, `A = dir 110`, `B = dir 210`, `C = dir 330`.
   - `~regular A B C ...`. Assigns to ABC... points of a regular polygon.
-- Point definitions can are made like `P = dir 110`.
+- Point definitions are made like `P = dir 110`.
 - Expressions are drawn directly like `circumcircle A B C`.
 
 Expressions in TSQX are written as in a Lisp.
@@ -97,7 +102,7 @@ e.g. `circumcircle(A, (foot B C D), E)` also works.
 Some basic arithmetic is supported,
 like `(A+B)/2` being interpreted in the obvious way.
 
-You can see a list of functions at <docs/FUNCTIONS.md>.
+You can see a list of functions at [docs/FUNCTIONS.md](docs/FUNCTIONS.md).
 
 ### Point definitions
 
@@ -108,8 +113,8 @@ H 90 = orthocenter A B C
 ```
 
 This defines `pair H = orthocenter(A,B,C)`, then dots and labels $H$ with direction `dir(90)`.
-The label direction can be a degree measure (recommended),
-a polar measure like `2R30` (for `2*dir(30)`).
+The label direction can be a degree measure (recommended)
+or a polar measure like `2R30` (for `2*dir(30)`).
 Compass directions are possible but discouraged.
 
 If no direction is specified, `dir(P)` is used as a default for the point `P`.
@@ -121,7 +126,7 @@ Then, one can suppress either the dot or the label by using a decorated `=` sign
 | `H = orthocenter A B C`  | Adds dot and label                    |
 | `H := orthocenter A B C` | Defines point only, no visible output |
 | `H .= orthocenter A B C` | Adds dot but not label                |
-| `H ;= orthocenter A B C` | Adds but no dot                       |
+| `H ;= orthocenter A B C` | Adds label but no dot                 |
 
 Point names can be made of letters,
 but we also support the following embellishments common in geometry:
@@ -159,13 +164,13 @@ You can use these as shortcuts for common geometry situations.
 | `IP p q`        | `plain.intersectionpoints(p, q)[0]`            |
 | `OP p q`        | `plain.intersectionpoints(p, q)[1]`            |
 
-### Highlighting
+## Highlighting
 
 There's a [NeoVim TreeSitter syntax file](https://github.com/extouchtriangle/tree-sitter-tsqx)
 and an [older Vim syntax file](https://github.com/vEnhance/dotfiles/blob/main/vim/after/syntax/tsqx.vim)
 (using regular expressions).
 
-### Full specification of syntax
+## Full specification of syntax
 
 An AI-generated all-the-details-nobody-wants-to-read
-write-up of the syntax is at <docs/SPEC.md>.
+write-up of the syntax is at [docs/SPEC.md](docs/SPEC.md).

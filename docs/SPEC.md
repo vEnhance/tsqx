@@ -201,6 +201,3 @@ Output is identical to the previous parser except for the following, most of whi
 
 One old form is not part of the grammar: a top-level comma outside brackets, e.g. `P = A, B`, which used to give the pair `(A , B)`.
 Write `P = (A, B)` instead.
-
-`scripts/diff_parsers.py` runs an older revision and the current checkout over a corpus of TSQX source
-and lists every line whose output differs (ignoring whitespace).

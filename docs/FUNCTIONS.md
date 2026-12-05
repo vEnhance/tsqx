@@ -16,9 +16,11 @@
 - `circumcircle A B C` returns the circumcircle of triangle ABC.
 - `CP O P` returns the circle with center O passing through P.
 - `CR O r` returns the circle with center O and radius r.
-- `arc O P a b` returns the arc, centered at O through P, from a degrees to b degrees.
 
-## Functions for drawing:
+## Functions for drawing
 
-- `markangle A O B` from `geometry`
-- `markrightangle A O B` from geometry
+These return `void`, so they need to be written as raw Asymptote with `!`,
+e.g. `!markrightangle(A, O, B);`.
+
+- `markangle(A, O, B)` from `markers` (loaded by `geometry`)
+- `markrightangle(A, O, B)` from `geometry`
