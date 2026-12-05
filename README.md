@@ -89,8 +89,8 @@ There are several types of commands:
 - Starting a line with `!` makes it raw Asymptote passed directly.
 - A hashtag `#` can be used for comments.
 - There are two special macros, `~triangle A B C` and `~regular A B C ...`:
-  - `~triangle A B C`. Assign to ABC points of an acute triangle, `A = dir 110`, `B = dir 210`, `C = dir 330`.
-  - `~regular A B C ...`. Assigns to ABC... points of a regular polygon.
+  - `~triangle A B C`: runs `A = dir 110`, `B = dir 210`, `C = dir 330`.
+  - `~regular A B C ...`: creates a regular polygon
 - Point definitions are made like `P = dir 110`.
 - Expressions are drawn directly like `circumcircle A B C`.
 
